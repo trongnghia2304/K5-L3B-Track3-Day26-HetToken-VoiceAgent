@@ -48,9 +48,16 @@ class LatencyObserver(BaseObserver):
         frame = data.frame
         if isinstance(frame, VADUserStartedSpeakingFrame):
             self._silence_at = None
+            self._pending = None
         elif isinstance(frame, VADUserStoppedSpeakingFrame):
             self._silence_at = frame.timestamp - frame.stop_secs
-        elif isinstance(frame, (UserStartedSpeakingFrame, TTSSpeakFrame)):
+        elif isinstance(frame, UserStartedSpeakingFrame):
+            # STT trả phần cuối câu sau khi đã chốt lượt thì Pipecat mở lượt mới dù người dùng
+            # không nói thêm (không có VAD start): vẫn tính từ lần ngừng nói trước đó.
+            if self._pending is not None:
+                self._silence_at = self._pending[0]
+                self._pending = None
+        elif isinstance(frame, TTSSpeakFrame):
             self._pending = None
         elif isinstance(frame, UserStoppedSpeakingFrame):
             # Frame được phát theo cả hai chiều pipeline; lần thứ hai _silence_at đã là None.

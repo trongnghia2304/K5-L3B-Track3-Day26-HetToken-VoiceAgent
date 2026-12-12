@@ -60,6 +60,15 @@ async def test_greeting_is_not_measured():
     assert await observe([BotStartedSpeakingFrame], []) == []
 
 
+async def test_late_transcript_reopening_the_turn_keeps_the_silence_mark():
+    """Phần cuối câu tới trễ mở lượt mới mà không có VAD start; lượt đó vẫn phải được đo."""
+    started, stopped = UserStartedSpeakingFrame, UserStoppedSpeakingFrame
+    frames = [*USER_SPEAKS, vad_stop(10.2), stopped, started, stopped, BotStartedSpeakingFrame]
+    turns = await observe(frames, [10.5, 10.8, 13.0])
+    assert [t.latency_s for t in turns] == pytest.approx([3.0])
+    assert turns[0].turn_wait_s == pytest.approx(0.8)
+
+
 async def test_error_reply_is_not_measured():
     frames = [*USER_SPEAKS, vad_stop(10.2), UserStoppedSpeakingFrame]
     frames += [TTSSpeakFrame("Xin lỗi"), BotStartedSpeakingFrame]
