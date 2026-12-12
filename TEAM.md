@@ -10,8 +10,7 @@ Lớp (L3A / L3B): L3B
 | STT | Họ tên | MSSV | Vai trò | Phần việc chính |
 | --- | --- | --- | --- | --- |
 | 1 | Nguyễn Trọng Nghĩa | 2A202603835 | Trưởng nhóm | Knowledge base, đo latency, thử lỗi, tài liệu kiến trúc, video demo |
-| 2 | | | Thành viên | |
-| 3 | | | Thành viên | |
+| 2 | Võ Hồng Lương | 2A202603839 | Thành viên | Tài liệu nguồn, soát KB, bộ câu hỏi eval, bảng tuning & kết luận, báo cáo đánh giá |
 
 ## Phần cá nhân
 
@@ -42,8 +41,21 @@ mình, rồi tự viết.
   - Phải kiểm tra bot đang chạy đúng cấu hình trước khi đo. Mình từng hỏi đủ 27 câu trên một tiến trình cũ và phải
     hỏi lại từ đầu.
 
-## HoVaTen-MSSV
+## VoHongLuong-2A202603839
 
 - Phần việc đã làm:
+  - Thu thập và tổng hợp tài liệu nguồn chính thống từ Cổng Dịch vụ công Quốc gia và Cổng Thông tin Chính phủ cho 5 nhóm thủ tục hành chính (`knowledge/sources.md`).
+  - Cập nhật tên, câu chào và persona của agent trong `.env.example`.
+  - Đọc soát 26 mục trong `knowledge/faq.md` đối chiếu với nguồn pháp lý.
+  - Góp 5 câu hỏi kiểu văn nói, cập nhật `eval/questions.json` (27 câu) và chạy `voice-agent eval` offline (đạt 93%, 25/27).
+  - Điền bảng tuning và viết kết luận chọn cấu hình chốt kèm phân tích trade-off trong `ARCHITECTURE.md` mục 4 từ số đo thật.
+  - Tổng hợp bảng kết quả hỏi bằng giọng nói (29 lượt / 27 câu) và phân tích 3 lỗi tiêu biểu trong `docs/EVALUATION.md` mục 1–4.
+  - Hoàn thiện báo cáo nộp bài (`report/README.md`) và chạy kiểm tra cuối (`ruff`, `pytest`, `voice-agent submission-check`).
 - Commit / file chính:
+  - `e919b3c`: `knowledge/sources.md`
+  - `e0a687d`: `.env.example`, `eval/questions.json`, `ARCHITECTURE.md`
+  - Commit CP5: `docs/EVALUATION.md`, `report/README.md`, `TEAM.md`
 - Điều học được:
+  - Tìm kiếm theo từ khoá (IDF) rất nhạy với cách diễn đạt: các câu văn nói dùng từ đồng nghĩa như "chuyển hộ khẩu" hoặc truy vấn quá dài làm loãng điểm có thể khiến retrieval trượt dù tài liệu có sẵn thông tin.
+  - Khi đánh giá voice agent phải tách rõ lỗi STT, lỗi retrieval và lỗi prompt — cùng một câu trả lời sai nhưng cách sửa hoàn toàn khác nhau.
+  - Khi đọc kết quả tuning, cần nhìn cả thời gian chờ hết lượt (VAD/smart-turn) lẫn thời gian trả lời của LLM/TTS, đồng thời kiểm tra độ đầy đủ nội dung (tránh bị cắt cụt khi hạ `LLM_MAX_TOKENS`).
