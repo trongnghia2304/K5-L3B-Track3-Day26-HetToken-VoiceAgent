@@ -70,16 +70,16 @@ Kết luận cấu hình chốt và trade-off: TODO
 
 ## 5. Failure policy
 
-"Chạy thử" là bài ngày 12/12/2026 trên pipeline và provider thật, nhưng câu hỏi do giọng máy đọc.
-Cần kiểm tra lại bằng giọng người qua mic; số latency của bài này không dùng cho mục 4.
+Kiểm tra ngày 12/12/2026 trên pipeline và provider thật. "Qua mic" là giọng người, phiên `5e1295e9`.
+"Giọng máy" là câu hỏi do TTS đọc; số latency của các bài này không dùng cho mục 4.
 
 | Tình huống | Hành vi mong muốn | Đã kiểm tra? |
 | --- | --- | --- |
-| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | Chạy thử: hỏi thời tiết và ly hôn, bot đều từ chối |
-| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn | Chạy thử: hỏi "Cái đó lệ phí bao nhiêu?", bot hỏi lại là hộ chiếu hay tạm trú |
-| Người dùng ngắt lời | Bot dừng nói ngay và trả lời câu mới | Chạy thử: lượt bị ngắt ghi `interrupted: true`, câu sau được trả lời đúng |
-| Provider lỗi 401/429/timeout | LLM lỗi: bot nói câu xin lỗi cố định (`LLM_ERROR_REPLY` trong `prompts.py`), lượt đó không tính vào latency. STT hoặc TTS lỗi: bot im lặng, chỉ log ghi rõ service lỗi | Chạy thử lỗi 401 với từng key sai: LLM lỗi thì lượt nào bot cũng xin lỗi; STT hoặc TTS lỗi thì bot im lặng. Chưa thử 429 và timeout |
-| Người dùng im lặng lâu | Bot im lặng chờ, không nhắc lại. Sau 300 giây Pipecat tự đóng phiên để không giữ kết nối tới provider | Chạy thử: phiên tự đóng sau khoảng 5 phút không ai nói |
+| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | Qua mic: hỏi thời tiết, bot từ chối và gợi ý chủ đề khác. Giọng máy: hỏi ly hôn, bot từ chối |
+| STT nghe sai / câu mơ hồ | Dùng ngữ cảnh nếu đủ rõ, nếu không thì hỏi lại một câu ngắn | Cùng câu "Cái đó lệ phí bao nhiêu?". Qua mic: bot hiểu theo thủ tục vừa hỏi là tạm trú và trả lời đúng. Giọng máy: bot hỏi lại là hộ chiếu hay tạm trú |
+| Người dùng ngắt lời | Bot dừng nói ngay và trả lời câu mới | Qua mic: bot dừng ngay khi nghe "Khoan đã", lượt đó ghi `interrupted: true`, câu sau được trả lời đúng |
+| Provider lỗi 401/429/timeout | LLM lỗi: bot nói câu xin lỗi cố định (`LLM_ERROR_REPLY` trong `prompts.py`), lượt đó không tính vào latency. STT hoặc TTS lỗi: bot im lặng, chỉ log ghi rõ service lỗi | Giọng máy: thử lỗi 401 với từng key sai: LLM lỗi thì lượt nào bot cũng xin lỗi; STT hoặc TTS lỗi thì bot im lặng. Chưa thử 429 và timeout |
+| Người dùng im lặng lâu | Bot im lặng chờ, không nhắc lại. Sau 300 giây Pipecat tự đóng phiên để không giữ kết nối tới provider | Đã thử: phiên tự đóng sau khoảng 5 phút không ai nói |
 
 ## 6. Reproducibility
 
