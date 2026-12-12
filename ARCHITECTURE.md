@@ -61,12 +61,14 @@ bot trả lời, nó ghi một dòng `"event": "latency"` vào `logs/transcript-
 
 | # | Thay đổi so với baseline | Latency TB (s) | Số lần bị cắt lời | Đúng / tổng | Nhận xét |
 | --- | --- | ---: | ---: | ---: | --- |
-| 0 | Baseline (`.env.example`) | TODO | TODO | TODO | TODO |
-| 1 | TODO | TODO | TODO | TODO | TODO |
-| 2 | TODO | TODO | TODO | TODO | TODO |
-| 3 | TODO | TODO | TODO | TODO | TODO |
+| 0 | Baseline (`deepseek-flash`, `VAD_STOP_SECS=0.2`, `LLM_MAX_TOKENS=300`, phiên `5e1295e9`) | 2,42 (chờ 1,05 + trả lời 1,37) | 0 | 5/5 | Trả lời đầy đủ, ổn định; câu 2 bị smart-turn chờ thêm ~3s nên kéo tổng TB lên |
+| 1 | `VAD_STOP_SECS=0.6` (phiên `5521af61`) | 2,75 (chờ 1,31 + trả lời 1,44) | 0 | 5/5 | Chậm hơn baseline 0,33s do tăng thời gian chờ; câu 5 bot hỏi lại rồi mới trả lời |
+| 2 | `LLM_MODEL=deepseek-v4-pro` (phiên `bece74e5`) | 2,86 (chờ 0,48 + trả lời 2,37) | 0 | 5/5 | Phần trả lời chậm hơn baseline rõ (+1,00s); câu 5 hỏi lại thay vì suy từ ngữ cảnh |
+| 3 | `LLM_MAX_TOKENS=150` (phiên `e8fc7199`) | 1,98 (chờ 0,39 + trả lời 1,59) | 0 | 5/5 | Tổng thấp hơn chỉ vì không bị cộng ~3s chờ ở câu 2; câu 1 bị cắt cụt, thiếu mức giảm còn 100 nghìn |
 
-Kết luận cấu hình chốt và trade-off: TODO
+*Ghi chú: Số đo qua mic ngày 12/12/2026 trên cùng 5 câu hỏi (baseline dùng DeepSeek + Deepgram + Cartesia, không tính các lượt phát sinh). Nên so cột thời gian trả lời vì phần chờ hết lượt đôi lúc bị smart-turn cộng thêm ~3s ở câu 2.*
+
+Kết luận cấu hình chốt và trade-off: **Chốt giữ cấu hình Baseline** (`LLM_PROVIDER=deepseek`, `LLM_MODEL=deepseek-flash`, `LLM_MAX_TOKENS=300`, `VAD_STOP_SECS=0.2`, `STT_PROVIDER=deepgram` `nova-3`, `TTS_PROVIDER=cartesia` `sonic-3.6`). Lý do: phần thời gian trả lời nhanh nhất (`1,37s`), đạt `5/5` câu đúng và đủ ý, không bị cắt lời (`0` lần). Đánh đổi với các cấu hình còn lại: tăng `VAD_STOP_SECS=0.6` làm chậm phản hồi (`2,75s`) trong khi `0.2s` kết hợp smart-turn đã không cắt lời; nâng lên `deepseek-v4-pro` làm thời gian trả lời tăng mạnh (`2,37s`) nhưng chất lượng không hơn; hạ `LLM_MAX_TOKENS=150` không giúp LLM nhanh hơn (`1,59s` so với `1,37s`) mà lại cắt cụt câu trả lời quan trọng về mức lệ phí giảm 50%. Vì mỗi cấu hình chỉ đo 5 câu, chênh lệch vài phần mười giây có thể chịu nhiễu mạng/smart-turn nên ưu tiên đánh giá theo thời gian trả lời và độ đầy đủ của nội dung.
 
 ## 5. Failure policy
 
