@@ -16,27 +16,48 @@ Mic ─► WebRTC ─► VAD ─► STT ─► LLM ◄──► search_knowledge
 Loa ◄── WebRTC ◄──────── TTS ◄──┘
 ```
 
-TODO: domain đã chọn, người dùng mục tiêu, phạm vi câu hỏi agent được trả lời.
+`LatencyObserver` theo dõi pipeline từ bên ngoài, không nằm trên đường đi của âm thanh. Mỗi lượt
+bot trả lời, nó ghi một dòng `"event": "latency"` vào `logs/transcript-<session>.jsonl`.
+
+- **Domain:** thủ tục hành chính cho công dân Việt Nam ở trong nước.
+- **Người dùng mục tiêu:** người dân cần hỏi nhanh giấy tờ, nơi nộp, thời hạn và lệ phí trước khi đi làm
+  thủ tục, nhất là người ngại đọc văn bản dài.
+- **Trong phạm vi:** căn cước, đăng ký thường trú và tạm trú, hộ chiếu phổ thông, khai sinh, kết hôn.
+- **Ngoài phạm vi:** các thủ tục khác (ly hôn, đất đai, bằng lái, visa), tư vấn pháp lý cho trường hợp
+  riêng, tra cứu hoặc nộp hồ sơ thay người dùng.
 
 ## 2. Thành phần và cấu hình chốt
 
+Đây là cấu hình baseline đang chạy; tham số VAD và KB sẽ cập nhật theo kết quả ở mục 4.
+
 | Thành phần | Provider / model | Tham số chính | Lý do chọn |
 | --- | --- | --- | --- |
-| STT | TODO | TODO | TODO |
-| LLM | TODO | TODO | TODO |
-| TTS | TODO | TODO | TODO |
-| VAD / turn-taking | TODO | TODO | TODO |
-| Knowledge base | TODO (số mục, nguồn) | `KB_TOP_K`, `KB_MIN_SCORE` | TODO |
+| STT | Deepgram `nova-3` | `AGENT_LANGUAGE=vi` | Nhận dạng streaming, có tiếng Việt, có credit dùng thử |
+| LLM | DeepSeek `deepseek-flash` | `LLM_TEMPERATURE=0.3`, `LLM_MAX_TOKENS=300`, tắt thinking | Hỗ trợ gọi tool, chi phí thấp; tắt thinking để bot nói sớm hơn |
+| TTS | Cartesia `sonic-3.6` (mặc định của Pipecat) | Giọng Lien `8e8f222d-c817-4cc5-822b-8bf76ca7e98d` | Phát âm thanh streaming, có giọng tiếng Việt, có gói miễn phí |
+| VAD / turn-taking | Silero VAD + smart-turn của Pipecat | `VAD_STOP_SECS=0.2`, `VAD_CONFIDENCE=0.7`, `ALLOW_INTERRUPTIONS=true` | Chạy trên máy, không tốn phí; smart-turn chờ thêm khi người dùng ngập ngừng giữa câu |
+| Knowledge base | `knowledge/faq.md`: 26 mục, nguồn trong `knowledge/sources.md` | `KB_TOP_K=3`, `KB_MIN_SCORE=0.2` | Tìm theo từ khoá, không cần thêm API; `voice-agent eval` đo được offline |
 
 ## 3. Grounding và an toàn
 
-TODO: system prompt bắt buộc điều gì; khi nào gọi tool; xử lý `found=false`; cách tránh
-LLM trả lời ngoài tài liệu; thông tin nào không ghi vào log.
+- **System prompt** (`src/voice_agent/prompts.py`) bắt buộc gọi `search_knowledge` trước mọi câu trả
+  lời kiến thức, chỉ dùng thông tin tool trả về, trả lời tối đa 3 câu ngắn và không dùng markdown.
+  Chào hỏi, cảm ơn, tạm biệt thì không cần gọi tool.
+- **Không tìm thấy:** khi không mục nào đạt `KB_MIN_SCORE`, tool trả `found=false` cùng danh sách rỗng.
+  Bot nói "Xin lỗi, mình chưa có thông tin này trong tài liệu" rồi gợi ý chủ đề khác.
+- **Giới hạn đã biết:** tìm theo từ khoá có thể trả `found=true` cho câu ngoài phạm vi. Ví dụ "ly hôn
+  cần giấy tờ gì" khớp mục đăng ký kết hôn với điểm 0.69. Lúc đó việc từ chối phụ thuộc vào LLM đọc
+  nội dung và nhận ra không liên quan, nên cần hỏi thử nhóm câu "gần phạm vi" khi đánh giá.
+- **Số liệu có thời hạn:** mức phí giảm 50% hết hiệu lực sau 31/12/2026, nên câu trả lời về phí luôn nêu
+  mức gốc kèm ngày hết ưu đãi.
+- **Log:** `logs/` chứa nội dung hội thoại và latency, không ghi audio và API key, và nằm trong
+  `.gitignore`. Nội dung câu nói vẫn có thể chứa thông tin cá nhân, nên phải xoá trước khi đưa vào báo cáo.
 
 ## 4. Thí nghiệm tuning
 
-Đo latency = từ lúc ngừng nói đến lúc nghe tiếng đầu tiên của bot (bấm giờ hoặc đọc TTFB
-trong log). Mỗi cấu hình hỏi cùng ≥ 5 câu.
+Đo latency = từ lúc người dùng ngừng nói đến lúc server phát tiếng đầu tiên của bot, lấy từ
+`voice-agent latency` (chưa gồm mạng và loa). Mốc ngừng nói là lúc VAD kết luận trừ đi
+`VAD_STOP_SECS`, nên thời gian chờ của VAD được tính vào latency. Mỗi cấu hình hỏi cùng ≥ 5 câu.
 
 | # | Thay đổi so với baseline | Latency TB (s) | Số lần bị cắt lời | Đúng / tổng | Nhận xét |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -49,14 +70,30 @@ Kết luận cấu hình chốt và trade-off: TODO
 
 ## 5. Failure policy
 
+"Chạy thử" là bài ngày 12/12/2026 trên pipeline và provider thật, nhưng câu hỏi do giọng máy đọc.
+Cần kiểm tra lại bằng giọng người qua mic; số latency của bài này không dùng cho mục 4.
+
 | Tình huống | Hành vi mong muốn | Đã kiểm tra? |
 | --- | --- | --- |
-| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | TODO |
-| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn | TODO |
-| Người dùng ngắt lời | TODO | TODO |
-| Provider lỗi 401/429/timeout | TODO | TODO |
-| Người dùng im lặng lâu | TODO | TODO |
+| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | Chạy thử: hỏi thời tiết và ly hôn, bot đều từ chối |
+| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn | Chạy thử: hỏi "Cái đó lệ phí bao nhiêu?", bot hỏi lại là hộ chiếu hay tạm trú |
+| Người dùng ngắt lời | Bot dừng nói ngay và trả lời câu mới | Chạy thử: lượt bị ngắt ghi `interrupted: true`, câu sau được trả lời đúng |
+| Provider lỗi 401/429/timeout | LLM lỗi: bot nói câu xin lỗi cố định (`LLM_ERROR_REPLY` trong `prompts.py`), lượt đó không tính vào latency. STT hoặc TTS lỗi: bot im lặng, chỉ log ghi rõ service lỗi | Chạy thử lỗi 401 với từng key sai: LLM lỗi thì lượt nào bot cũng xin lỗi; STT hoặc TTS lỗi thì bot im lặng. Chưa thử 429 và timeout |
+| Người dùng im lặng lâu | Bot im lặng chờ, không nhắc lại. Sau 300 giây Pipecat tự đóng phiên để không giữ kết nối tới provider | Chạy thử: phiên tự đóng sau khoảng 5 phút không ai nói |
 
 ## 6. Reproducibility
 
-TODO: phiên bản Python, `pipecat-ai`, model, lệnh chạy, phần cứng/mạng khi đo latency.
+- Python 3.12.10, `pipecat-ai` 1.18.0, Windows 11. Model: xem mục 2.
+- Cài đặt: theo `README.md`, rồi sao chép `.env.example` thành `.env` và điền ba key
+  `DEEPSEEK_API_KEY`, `DEEPGRAM_API_KEY`, `CARTESIA_API_KEY`.
+- Đổi trong `.env`: `LLM_PROVIDER=deepseek`, `LLM_MODEL=deepseek-flash`, `STT_PROVIDER=deepgram`,
+  `STT_MODEL=nova-3`, `TTS_PROVIDER=cartesia`, `TTS_MODEL=` (để trống), `TTS_VOICE` là giọng ở mục 2.
+
+```bash
+voice-agent check --online   # kiểm tra cấu hình và key
+voice-agent eval             # đo retrieval offline
+voice-agent run              # mở http://localhost:7860/client
+voice-agent latency          # thống kê latency của phiên mới nhất
+```
+
+Máy dùng để đo latency: CPU Intel Core i7-1185G7, RAM 16 GB, mạng Wi-Fi.
