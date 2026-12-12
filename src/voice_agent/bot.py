@@ -31,7 +31,9 @@ from pipecat.workers.runner import WorkerRunner
 
 from .config import AgentConfig, load_config
 from .knowledge import KnowledgeBase
-from .prompts import build_system_prompt
+from .latency import LATENCY_EVENT, TurnLatency
+from .latency_observer import LatencyObserver
+from .prompts import build_system_prompt, llm_error_reply
 from .services import build_llm, build_stt, build_tts, build_vad
 from .tools import SEARCH_KNOWLEDGE, knowledge_tool_schema, make_knowledge_handler
 from .transcript import TranscriptLogger
@@ -70,10 +72,20 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments, cfg: A
         ]
     )
 
+    def on_turn_latency(turn: TurnLatency) -> None:
+        transcript.write_event(LATENCY_EVENT, **turn.as_record())
+        logger.info(
+            "Latency {:.2f}s (chờ hết lượt {:.2f}s + trả lời {:.2f}s)",
+            turn.latency_s,
+            turn.turn_wait_s,
+            turn.response_s,
+        )
+
     worker = PipelineWorker(
         pipeline,
         # enable_metrics: log TTFB/processing time của STT, LLM, TTS -> dùng cho bảng latency.
         params=PipelineParams(enable_metrics=True, enable_usage_metrics=True),
+        observers=[LatencyObserver(on_turn_latency)],
     )
     runner = WorkerRunner(handle_sigint=runner_args.handle_sigint)
     await runner.add_workers(worker)
@@ -85,6 +97,11 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments, cfg: A
     @assistant_aggregator.event_handler("on_assistant_turn_stopped")
     async def on_assistant_turn_stopped(aggregator, message):
         transcript.write("assistant", message.content, interrupted=message.interrupted)
+
+    @llm.event_handler("on_error")
+    async def on_llm_error(processor, error):
+        # LLM lỗi thì bot sẽ im lặng; TTS vẫn chạy nên báo cho người dùng bằng câu cố định.
+        await worker.queue_frames([TTSSpeakFrame(llm_error_reply(cfg))])
 
     @worker.rtvi.event_handler("on_client_ready")
     async def on_client_ready(rtvi):

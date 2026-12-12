@@ -66,6 +66,15 @@ def build_llm(cfg: AgentConfig, system_instruction: str):
             api_key=cfg.api_key("anthropic"),
             settings=AnthropicLLMService.Settings(**common),
         )
+    if cfg.llm_provider == "deepseek":
+        from pipecat.services.deepseek.llm import DeepSeekLLMService
+
+        # Service này tắt chế độ suy luận (thinking) mặc định của DeepSeek, vốn làm chậm
+        # câu trả lời và có thể dùng hết LLM_MAX_TOKENS trước khi bot kịp nói.
+        return DeepSeekLLMService(
+            api_key=cfg.api_key("deepseek"),
+            settings=DeepSeekLLMService.Settings(**common),
+        )
     raise ValueError(f"LLM provider không hỗ trợ: {cfg.llm_provider}")
 
 

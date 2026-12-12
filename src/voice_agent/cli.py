@@ -1,4 +1,4 @@
-"""CLI: voice-agent {check, ask, eval, run, submission-check}."""
+"""CLI: voice-agent {check, ask, eval, run, latency, submission-check}."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import sys
 from .config import PROJECT_ROOT, ConfigError, load_config
 from .evaluation import accuracy, load_cases, run_eval
 from .knowledge import KnowledgeBase
+from .latency import LatencyError, load_rows, mean, p90, resolve_paths
 from .tools import search_knowledge
 
 EVAL_PATH = PROJECT_ROOT / "eval" / "questions.json"
@@ -71,6 +72,7 @@ def ping_provider(cfg, provider: str) -> tuple[bool, str]:
             "https://api.anthropic.com/v1/models",
             {"x-api-key": key, "anthropic-version": "2023-06-01"},
         ),
+        "deepseek": ("https://api.deepseek.com/models", {"Authorization": f"Bearer {key}"}),
         "deepgram": ("https://api.deepgram.com/v1/projects", {"Authorization": f"Token {key}"}),
         "cartesia": (
             "https://api.cartesia.ai/voices",
@@ -127,6 +129,33 @@ def cmd_run(args: argparse.Namespace) -> int:
     cmd = [sys.executable, "-m", "voice_agent.bot", "--host", args.host, "--port", str(args.port)]
     print(f"→ Mở trình duyệt: http://localhost:{args.port}/client  (Ctrl+C để dừng)")
     return subprocess.call(cmd, env=os.environ.copy())
+
+
+def cmd_latency(args: argparse.Namespace) -> int:
+    try:
+        sessions = [(path, load_rows(path)) for path in resolve_paths(args.paths)]
+    except LatencyError as exc:
+        print(f"✗ {exc}")
+        return 1
+    for path, rows in sessions:
+        print(f"{path.name}: {len(rows)} lượt")
+        for row in rows:
+            print(
+                f"  {row.latency_s:5.2f}s  (chờ hết lượt {row.turn_wait_s:.2f}s"
+                f" + trả lời {row.response_s:.2f}s)  {row.question}"
+            )
+    rows = [row for _, session_rows in sessions for row in session_rows]
+    if not rows:
+        print("✗ Transcript chưa có số đo latency nào. Chạy voice-agent run rồi hỏi vài câu.")
+        return 1
+    latencies = [row.latency_s for row in rows]
+    print(f"\nLatency trung bình: {mean(latencies):.2f}s · p90: {p90(latencies):.2f}s", end="")
+    print(f" · {len(rows)} lượt")
+    print(
+        f"Trung bình: chờ hết lượt {mean([r.turn_wait_s for r in rows]):.2f}s"
+        f" + trả lời {mean([r.response_s for r in rows]):.2f}s"
+    )
+    return 0
 
 
 def has_video_link(text: str) -> bool:
@@ -218,6 +247,12 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--host", default="localhost")
     run.add_argument("--port", type=int, default=7860)
     run.set_defaults(func=cmd_run)
+
+    latency = sub.add_parser("latency", help="Latency trung bình và p90 từ transcript (offline)")
+    latency.add_argument(
+        "paths", nargs="*", help="File hoặc mẫu logs/transcript-*.jsonl; bỏ trống = phiên mới nhất"
+    )
+    latency.set_defaults(func=cmd_latency)
 
     sub.add_parser("submission-check", help="Checklist trước khi nộp bài").set_defaults(
         func=cmd_submission_check

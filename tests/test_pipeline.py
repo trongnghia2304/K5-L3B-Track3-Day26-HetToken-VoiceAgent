@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 
 from voice_agent.config import load_config
-from voice_agent.prompts import build_system_prompt
+from voice_agent.prompts import build_system_prompt, llm_error_reply
 from voice_agent.services import build_llm, build_stt, build_tts, build_vad
 from voice_agent.tools import SEARCH_KNOWLEDGE, knowledge_tool_schema, make_knowledge_handler
 
@@ -51,6 +51,18 @@ def test_service_factory(base_env, overrides, stt_cls, llm_cls, tts_cls):
     assert build_vad(cfg) is not None
 
 
+def test_deepseek_llm_with_thinking_disabled(base_env):
+    env = {**base_env, "LLM_PROVIDER": "deepseek", "DEEPSEEK_API_KEY": "ds-test"}
+    cfg = load_config(env)
+    cfg.validate()
+    assert cfg.required_providers() == {"deepseek", "openai"}  # STT/TTS vẫn cần OpenAI
+    llm = build_llm(cfg, "x")
+    assert type(llm).__name__ == "DeepSeekLLMService"
+    assert "api.deepseek.com" in str(llm._client.base_url)
+    assert llm._settings.model == "deepseek-flash"
+    assert llm._settings.thinking.type == "disabled"
+
+
 def test_openai_compatible_base_url(base_env):
     cfg = load_config({**base_env, "LLM_BASE_URL": "http://localhost:11434/v1"})
     llm = build_llm(cfg, "x")
@@ -84,6 +96,13 @@ async def test_tool_handler_returns_result(base_env):
 
     await make_knowledge_handler(kb, cfg)(Params())
     assert captured["found"] is True
+
+
+def test_llm_error_reply_follows_agent_language(base_env):
+    vi = llm_error_reply(load_config({**base_env, "AGENT_LANGUAGE": "vi"}))
+    en = llm_error_reply(load_config({**base_env, "AGENT_LANGUAGE": "en"}))
+    assert vi.startswith("Xin lỗi")
+    assert en.startswith("Sorry")
 
 
 def test_system_prompt_enforces_voice_and_grounding(base_env):

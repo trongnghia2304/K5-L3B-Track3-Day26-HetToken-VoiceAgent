@@ -16,6 +16,17 @@ NOT_FOUND_REPLY = {
 }
 
 
+# Câu bot tự nói khi LLM lỗi (sai key, hết quota, mất mạng), để người dùng không phải đoán.
+LLM_ERROR_REPLY = {
+    "vi": "Xin lỗi, hệ thống đang gặp sự cố nên mình chưa trả lời được. Bạn thử lại sau nhé.",
+    "en": "Sorry, I'm having a technical problem right now. Please try again later.",
+}
+
+
+def llm_error_reply(cfg: AgentConfig) -> str:
+    return LLM_ERROR_REPLY.get(cfg.language, LLM_ERROR_REPLY["en"])
+
+
 def build_system_prompt(cfg: AgentConfig) -> str:
     language = LANGUAGE_NAMES.get(cfg.language, cfg.language)
     not_found = NOT_FOUND_REPLY.get(cfg.language, NOT_FOUND_REPLY["en"])

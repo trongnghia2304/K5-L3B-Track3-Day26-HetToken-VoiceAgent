@@ -52,7 +52,24 @@ quadrantChart
 | `KB_TOP_K` | Nhiều kết quả → prompt dài hơn, chậm hơn một chút | 1 / 3 |
 | `STT_PROVIDER=deepgram` | STT streaming, thường nhanh hơn | cần `DEEPGRAM_API_KEY` |
 
-Đọc số đo: log terminal in dòng có `TTFB` cho từng service (bật bởi `enable_metrics=True`).
+### Đo latency
+
+Mỗi lượt bot trả lời được đo tự động và ghi vào transcript. Với mỗi cấu hình: sửa `.env`, chạy
+lại `voice-agent run`, hỏi đủ bộ câu trong **một** phiên, ngắt kết nối rồi chạy:
+
+```bash
+voice-agent latency                              # phiên mới nhất
+voice-agent latency logs/transcript-ab12cd34.jsonl   # một phiên cụ thể
+```
+
+Lệnh in latency từng câu, trung bình và p90, tách thành hai phần:
+
+- **chờ hết lượt**: VAD, smart-turn và chờ STT chốt câu. `VAD_STOP_SECS` tác động vào phần này.
+- **trả lời**: LLM, tool và TTS. `LLM_MODEL` tác động vào phần này.
+
+Số đo tính từ lúc người dùng ngừng nói đến lúc server bắt đầu phát tiếng, chưa gồm mạng và loa,
+nên thấp hơn một chút so với bấm giờ bằng tai. Muốn xem riêng từng service thì đọc dòng `TTFB`
+trong log terminal (bật bởi `enable_metrics=True`).
 
 ## Chất lượng câu trả lời
 
@@ -85,6 +102,7 @@ Kiểm tra nhanh một câu: `voice-agent ask "câu hỏi"` → xem điểm củ
 | Muốn | Đặt trong `.env` |
 | --- | --- |
 | Anthropic làm LLM | `LLM_PROVIDER=anthropic`, `LLM_MODEL=` (để trống), `ANTHROPIC_API_KEY=...` |
+| DeepSeek làm LLM | `LLM_PROVIDER=deepseek`, `LLM_MODEL=deepseek-flash`, `DEEPSEEK_API_KEY=...`. DeepSeek không có STT/TTS nên vẫn cần key OpenAI, hoặc Deepgram và Cartesia |
 | Endpoint tương thích OpenAI (Groq, OpenRouter, Ollama local) | `LLM_BASE_URL=...`, `LLM_MODEL=...`, `OPENAI_API_KEY=<key của endpoint đó>` |
 | Deepgram STT | `STT_PROVIDER=deepgram`, `STT_MODEL=nova-3`, `DEEPGRAM_API_KEY=...` |
 | Cartesia TTS | `TTS_PROVIDER=cartesia`, `TTS_VOICE=<voice id UUID>`, `CARTESIA_API_KEY=...` |
