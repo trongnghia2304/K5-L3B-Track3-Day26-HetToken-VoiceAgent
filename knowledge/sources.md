@@ -112,3 +112,25 @@ Tổng hợp từ **Cổng Dịch vụ công Quốc gia** (`dichvucong.gov.vn`) 
 - **Lệ phí đang áp dụng:** **Miễn lệ phí** đối với công dân Việt Nam cư trú trong nước (phí cấp thêm bản sao trích lục thu theo quy định hiện hành).
 - **Link nguồn:**
   - https://vpcp.dichvucong.gov.vn/p/home/dvc-chi-tiet-thu-tuc-dung-chung.html?ma_thu_tuc=1.000894
+
+---
+
+## Đối chiếu lại ngày 12/12/2026
+
+Khi viết `knowledge/faq.md`, nhóm mở lại từng trang nguồn ở trên. Các điểm dưới đây khác với phần trước
+và `faq.md` dùng theo bảng này:
+
+| Nội dung | Phần trên ghi | Nguồn hiện ghi |
+| --- | --- | --- |
+| Lệ phí thường trú, tạm trú | 7.000 đến 20.000 đồng | Trang thủ tục 1.004222 và 1.004194 ghi miễn phí, cả trực tiếp lẫn trực tuyến |
+| Lệ phí đổi, cấp lại căn cước | 30.000 / 50.000 / 70.000 đồng | Giảm 50% đến hết 31/12/2026 (Thông tư 64/2025/TT-BTC, ghi tại trang thủ tục 1098) |
+| Lệ phí hộ chiếu | 200.000 / 400.000 đồng | Giảm 50% đến hết 31/12/2026, còn 100.000 / 200.000 đồng |
+| Công dân có định danh mức 2, đủ điều kiện | Chưa có | Miễn lệ phí cư trú, đổi và cấp lại căn cước, hộ chiếu phổ thông trong nước từ 15/8/2026 đến hết 28/02/2027 (Thông tư 117/2026/TT-BTC) |
+
+Chưa tìm thấy trong trang nguồn nên không đưa vào `faq.md`: thời gian 2–5 ngày của gói liên thông khai sinh
+và phí khoảng 8.000 đồng mỗi bản sao.
+
+Nguồn bổ sung:
+- https://xaydungchinhsach.chinhphu.vn/huong-dan-chinh-sach-mien-giam-phi-le-phi-khi-tich-hop-giay-to-tren-vneid-119260828174158161.htm
+- https://congan.nghean.gov.vn/thong-tin-chuyen-de/202604/quy-dinh-moi-ve-thu-phi-le-phi-xuat-nhap-canh-1056549/
+- https://congan.nghean.gov.vn/pho-bien-phap-luat/202511/nhung-nam-sinh-phai-doi-the-can-cuoc-trong-nam-2026-1052396/
