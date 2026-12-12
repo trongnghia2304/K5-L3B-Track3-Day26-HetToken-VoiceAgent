@@ -54,7 +54,7 @@ mình, rồi tự viết.
 - Commit / file chính:
   - `e919b3c`: `knowledge/sources.md`
   - `e0a687d`: `.env.example`, `eval/questions.json`, `ARCHITECTURE.md`
-  - Commit CP5: `docs/EVALUATION.md`, `report/README.md`, `TEAM.md`
+  - `1947447`: `docs/EVALUATION.md`, `report/README.md`, `TEAM.md`
 - Điều học được:
   - Tìm kiếm theo từ khoá (IDF) rất nhạy với cách diễn đạt: các câu văn nói dùng từ đồng nghĩa như "chuyển hộ khẩu" hoặc truy vấn quá dài làm loãng điểm có thể khiến retrieval trượt dù tài liệu có sẵn thông tin.
   - Khi đánh giá voice agent phải tách rõ lỗi STT, lỗi retrieval và lỗi prompt — cùng một câu trả lời sai nhưng cách sửa hoàn toàn khác nhau.

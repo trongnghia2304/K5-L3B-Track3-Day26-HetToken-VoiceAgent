@@ -11,7 +11,7 @@
 Dài 1–2 phút, có đủ: một câu trả lời đúng, một câu ngoài phạm vi bị từ chối, một lần ngắt lời bot.
 Đặt quyền *Bất kỳ ai có đường liên kết đều xem được*.
 
-Link video: <dán link Google Drive vào đây>
+Link video: https://drive.google.com/file/d/1HX-1JafEKa6kPXD666vQ1kj5VAfh6jVC/view?usp=drivesdk
 
 ## Khai báo sử dụng AI
 
