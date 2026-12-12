@@ -134,3 +134,23 @@ Nguồn bổ sung:
 - https://xaydungchinhsach.chinhphu.vn/huong-dan-chinh-sach-mien-giam-phi-le-phi-khi-tich-hop-giay-to-tren-vneid-119260828174158161.htm
 - https://congan.nghean.gov.vn/thong-tin-chuyen-de/202604/quy-dinh-moi-ve-thu-phi-le-phi-xuat-nhap-canh-1056549/
 - https://congan.nghean.gov.vn/pho-bien-phap-luat/202511/nhung-nam-sinh-phai-doi-the-can-cuoc-trong-nam-2026-1052396/
+
+### Xác nhận thêm các điểm chưa có nguồn
+
+| Nội dung trong `faq.md` | Căn cứ |
+| --- | --- |
+| Làm thẻ căn cước lần đầu không mất lệ phí | Khoản 2 Điều 38 Luật Căn cước 2023 |
+| Nộp hồ sơ căn cước tại công an cấp xã | Hướng dẫn theo Thông tư 118/2026/TT-BCA: công an cấp xã trong cả nước, không phụ thuộc nơi cư trú ở nơi đã triển khai |
+| Đăng ký kết hôn trong nước được miễn lệ phí | Điểm b khoản 1 Điều 11 Luật Hộ tịch 2014, áp dụng cho công dân Việt Nam cư trú ở trong nước |
+
+Cần xem lại sau này:
+- Luật Hộ tịch 2026 có hiệu lực từ 01/3/2027, khi đó phải đối chiếu lại phần khai sinh và kết hôn.
+- Thông tư 66/2023/TT-BCA ở mục 2 đã được thay bằng Thông tư 116/2026/TT-BCA từ 01/7/2026. Mã mẫu CT01 giữ
+  nguyên. Điểm này lấy từ kết quả tìm kiếm, chưa mở được văn bản gốc.
+
+Nguồn:
+- https://hethongphapluat.com/luat-can-cuoc-2023/khoan-2-dieu-38
+- https://cafef.vn/quy-dinh-moi-ve-the-can-cuoc-ma-tat-ca-nguoi-dan-can-biet-ro-188260831111155712.chn
+- https://hethongphapluat.com/luat-ho-tich-2014/dieu-11
+- https://moj.gov.vn/portal/tin-tuc/chi-tiet/nguoi-dan-uoc-ang-ky-khai-sinh-ket-hon-khong-phu-thuoc-ia-gioi-hanh-chinh-tdxv3ld9d0.html
+- https://luatvietnam.vn/tin-van-ban-moi/tu-01-7-2026-thay-the-toan-bo-15-bieu-mau-dang-ky-quan-ly-cu-tru-186-110380-article.html
