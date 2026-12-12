@@ -28,7 +28,8 @@ bot trả lời, nó ghi một dòng `"event": "latency"` vào `logs/transcript-
 
 ## 2. Thành phần và cấu hình chốt
 
-Đây là cấu hình baseline đang chạy; tham số VAD và KB sẽ cập nhật theo kết quả ở mục 4.
+Nhóm chốt giữ cấu hình baseline, lý do và số đo ở mục 4. Tên, tính cách và câu chào của agent nằm trong
+`.env.example` (`AGENT_NAME`, `AGENT_PERSONA`, `AGENT_GREETING`).
 
 | Thành phần | Provider / model | Tham số chính | Lý do chọn |
 | --- | --- | --- | --- |
@@ -48,6 +49,8 @@ bot trả lời, nó ghi một dòng `"event": "latency"` vào `logs/transcript-
 - **Giới hạn đã biết:** tìm theo từ khoá có thể trả `found=true` cho câu ngoài phạm vi. Ví dụ "ly hôn
   cần giấy tờ gì" khớp mục đăng ký kết hôn với điểm 0.69. Lúc đó việc từ chối phụ thuộc vào LLM đọc
   nội dung và nhận ra không liên quan, nên cần hỏi thử nhóm câu "gần phạm vi" khi đánh giá.
+  Ngược lại, từ đồng nghĩa không có trong tài liệu thì không khớp: "chuyển hộ khẩu" không ra mục thường trú.
+  `voice-agent eval` đạt 25/27 câu.
 - **Số liệu có thời hạn:** mức phí giảm 50% hết hiệu lực sau 31/12/2026, nên câu trả lời về phí luôn nêu
   mức gốc kèm ngày hết ưu đãi.
 - **Log:** `logs/` chứa nội dung hội thoại và latency, không ghi audio và API key, và nằm trong
